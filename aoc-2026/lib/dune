@@ -1,0 +1,7 @@
+(library
+ (name aoc)
+ (inline_tests
+  (deps
+   (glob_files %{project_root}/inputs/day*_ex*.txt)))
+ (preprocess
+  (pps ppx_expect)))

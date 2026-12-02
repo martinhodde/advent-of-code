@@ -1,0 +1,3 @@
+# Cram tests break when checked out as CRLF: each command line picks up a
+# trailing carriage return. Keep every text file in this project LF.
+* text=auto eol=lf

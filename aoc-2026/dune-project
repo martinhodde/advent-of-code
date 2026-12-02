@@ -1,0 +1,14 @@
+(lang dune 3.16)
+
+(name aoc)
+
+(generate_opam_files true)
+
+(package
+ (name aoc)
+ (synopsis "Advent of Code 2026 solutions")
+ (depends
+  (ocaml
+   (>= 5.0))
+  dune
+  ppx_expect))
