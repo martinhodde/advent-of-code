@@ -1,13 +1,14 @@
-module MaxHeap = Pqueue.MakeMax (struct
+module Heap = Pqueue.MakeMax (struct
   type t = int * int
 
   let compare = compare
 end)
 
-(** [k_most_freq nums k] returns the [k] most frequent elements of [nums], most
-    frequent first. Ties are broken by comparing the elements themselves.
-    Returns fewer than [k] elements if [nums] has fewer distinct values. *)
-let k_most_freq (nums : int list) (k : int) : int list =
+(** [k_freq ~sign_fun nums k] returns the [k] elements of [nums] that rank
+    highest by [sign_fun count]. Pass [Fun.id] for the most frequent elements or
+    [Int.neg] for the least frequent. Ties go to the larger element. Returns
+    fewer than [k] elements if [nums] has fewer distinct values. *)
+let k_freq ~(sign_fun : int -> int) (nums : int list) (k : int) : int list =
   let freq_tbl = Hashtbl.create 256 in
   List.iter
     (fun x ->
@@ -16,23 +17,23 @@ let k_most_freq (nums : int list) (k : int) : int list =
     nums;
 
   let freq_heap =
-    MaxHeap.of_iter
-      (fun f tbl -> Hashtbl.iter (fun a b -> f (b, a)) tbl)
+    Heap.of_iter
+      (fun add_fun tbl -> Hashtbl.iter (fun x n -> add_fun (sign_fun n, x)) tbl)
       freq_tbl
   in
 
-  let rec take n =
+  let rec take_top n =
     if n = 0 then []
     else
-      match MaxHeap.pop_max freq_heap with
-      | Some (_, x) -> x :: take (n - 1)
+      match Heap.pop_max freq_heap with
+      | Some (_, x) -> x :: take_top (n - 1)
       | None -> []
   in
-  take k
+  take_top k
 
 let part1 (lines : string list) : string =
   let nums = List.map int_of_string lines in
-  let three_most_freq = k_most_freq nums 3 in
+  let three_most_freq = k_freq ~sign_fun:Fun.id nums 3 in
   List.fold_left ( * ) 1 three_most_freq |> string_of_int
 
 let part2 (_lines : string list) = "not implemented"
