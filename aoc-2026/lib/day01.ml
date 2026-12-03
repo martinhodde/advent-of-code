@@ -1,5 +1,5 @@
 module Heap = Pqueue.MakeMax (struct
-  type t = int * int
+  type t = int * int (* (signed count, element) *)
 
   let compare = compare
 end)
@@ -36,7 +36,10 @@ let part1 (lines : string list) : string =
   let three_most_freq = k_freq ~sign_fun:Fun.id nums 3 in
   List.fold_left ( * ) 1 three_most_freq |> string_of_int
 
-let part2 (_lines : string list) = "not implemented"
+let part2 (lines : string list) : string =
+  let nums = List.map int_of_string lines in
+  let three_least_freq = k_freq ~sign_fun:Int.neg nums 3 in
+  List.fold_left ( * ) 1 three_least_freq |> string_of_int
 
 let%expect_test "part 1 example" =
   print_endline (part1 (Util.example_lines 1));
@@ -44,4 +47,4 @@ let%expect_test "part 1 example" =
 
 let%expect_test "part 2 example" =
   print_endline (part2 (Util.example_lines 1));
-  [%expect {| not implemented |}]
+  [%expect {| 193050 |}]
