@@ -4,11 +4,11 @@ module Heap = Pqueue.MakeMax (struct
   let compare = compare
 end)
 
-(** [k_freq ~sign_fun nums k] returns the [k] elements of [nums] that rank
+(** [k_freq sign_fun nums k] returns the [k] elements of [nums] that rank
     highest by [sign_fun count]. Pass [Fun.id] for the most frequent elements or
     [Int.neg] for the least frequent. Ties go to the larger element. Returns
     fewer than [k] elements if [nums] has fewer distinct values. *)
-let k_freq ~(sign_fun : int -> int) (nums : int list) (k : int) : int list =
+let k_freq (sign_fun : int -> int) (nums : int list) (k : int) : int list =
   let freq_tbl = Hashtbl.create 256 in
   List.iter
     (fun x ->
@@ -17,9 +17,9 @@ let k_freq ~(sign_fun : int -> int) (nums : int list) (k : int) : int list =
     nums;
 
   let freq_heap =
-    Heap.of_iter
-      (fun add_fun tbl -> Hashtbl.iter (fun x n -> add_fun (sign_fun n, x)) tbl)
-      freq_tbl
+    Hashtbl.to_seq freq_tbl
+    |> Seq.map (fun (x, n) -> (sign_fun n, x))
+    |> Heap.of_iter Seq.iter
   in
 
   let rec take_top n =
@@ -31,15 +31,13 @@ let k_freq ~(sign_fun : int -> int) (nums : int list) (k : int) : int list =
   in
   take_top k
 
-let part1 (lines : string list) : string =
-  let nums = List.map int_of_string lines in
-  let three_most_freq = k_freq ~sign_fun:Fun.id nums 3 in
-  List.fold_left ( * ) 1 three_most_freq |> string_of_int
+let solve ~(sign_fun : int -> int) (lines : string list) : string =
+  let nums = List.map int_of_string lines and k = 3 in
+  k_freq sign_fun nums k |> List.fold_left ( * ) 1 |> string_of_int
 
-let part2 (lines : string list) : string =
-  let nums = List.map int_of_string lines in
-  let three_least_freq = k_freq ~sign_fun:Int.neg nums 3 in
-  List.fold_left ( * ) 1 three_least_freq |> string_of_int
+let part1 (lines : string list) : string = solve ~sign_fun:Fun.id lines
+let part2 (lines : string list) : string = solve ~sign_fun:Int.neg lines
 
+(* example tests *)
 let%test "part 1 example" = Util.check_example 1 part1 "186276"
 let%test "part 2 example" = Util.check_example 1 part2 "193050"
