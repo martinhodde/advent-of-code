@@ -41,10 +41,5 @@ let part2 (lines : string list) : string =
   let three_least_freq = k_freq ~sign_fun:Int.neg nums 3 in
   List.fold_left ( * ) 1 three_least_freq |> string_of_int
 
-let%expect_test "part 1 example" =
-  print_endline (part1 (Util.example_lines 1));
-  [%expect {| 186276 |}]
-
-let%expect_test "part 2 example" =
-  print_endline (part2 (Util.example_lines 1));
-  [%expect {| 193050 |}]
+let%test "part 1 example" = Util.check_example 1 part1 "186276"
+let%test "part 2 example" = Util.check_example 1 part2 "193050"

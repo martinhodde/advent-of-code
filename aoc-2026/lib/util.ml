@@ -20,15 +20,26 @@ let input_path ~day = function
   | None -> Printf.sprintf "inputs/day%02d.txt" day
 
 (* Relative to the directory dune runs inline tests from (_build/.../lib),
-   so these only resolve inside expect tests, never from the CLI. That is
-   also why a day must read its example inside the test body: a top-level
-   binding would run at library init on every CLI invocation and fail.
-   Example files reach the test sandbox through the deps in lib/dune. *)
+   so this only resolves inside tests, never from the CLI. Example files reach
+   the test sandbox through the deps in lib/dune. *)
 let example_path ?(n = 1) day =
   Printf.sprintf "../inputs/day%02d_ex%s.txt" day
     (if n = 1 then "" else string_of_int n)
 
-let example_lines ?n day = read_lines (example_path ?n day)
+(* A missing file counts as a pass because inputs/ isn't committed, so a fresh
+   clone has no examples. *)
+let check_file path solve expected =
+  if not (Sys.file_exists path) then (
+    prerr_endline ("skipped: " ^ path ^ " not found");
+    true)
+  else
+    let actual = solve (read_lines path) in
+    if actual <> expected then
+      prerr_endline ("expected " ^ expected ^ ", got " ^ actual);
+    actual = expected
+
+let check_example ?n day solve expected =
+  check_file (example_path ?n day) solve expected
 
 let show_lines lines =
   print_endline
@@ -69,8 +80,21 @@ let%expect_test "example_path" =
   print_endline (example_path ~n:1 3);
   [%expect {| ../inputs/day03_ex.txt |}]
 
-let%expect_test "example_lines names the missing file" =
-  (match example_lines 99 with
-  | _ -> print_endline "unexpectedly read a file"
-  | exception Sys_error msg -> print_endline msg);
-  [%expect {| ../inputs/day99_ex.txt: No such file or directory |}]
+let%expect_test "check_file" =
+  let path = Filename.temp_file "aoc" ".txt" in
+  Out_channel.with_open_bin path (fun oc ->
+      Out_channel.output_string oc "a\nb\n");
+  let count lines = string_of_int (List.length lines) in
+  Printf.printf "%b\n" (check_file path count "2");
+  [%expect {| true |}];
+  Printf.printf "%b\n" (check_file path count "3");
+  [%expect {|
+    expected 3, got 2
+    false
+    |}];
+  Sys.remove path;
+  Printf.printf "%b\n" (check_file "missing.txt" count "2");
+  [%expect {|
+    skipped: missing.txt not found
+    true
+    |}]
