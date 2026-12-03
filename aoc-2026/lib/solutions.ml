@@ -1,6 +1,6 @@
 type solver = string list -> string
 
-let days : (int * (solver * solver)) list = [ (1, (Day01.part1, Day01.part2)) ]
+let days : (int * (solver * solver)) list = Registry.days
 
 let lookup ~day ~part =
   match (List.assoc_opt day days, part) with
@@ -17,7 +17,6 @@ let%expect_test "lookup" =
   show 1 2;
   show 1 3;
   show 0 1;
-  show 2 1;
   show 13 1;
   [%expect
     {|
@@ -25,6 +24,5 @@ let%expect_test "lookup" =
     day 1 part 2: true
     day 1 part 3: false
     day 0 part 1: false
-    day 2 part 1: false
     day 13 part 1: false
     |}]

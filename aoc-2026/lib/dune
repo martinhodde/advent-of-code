@@ -5,3 +5,14 @@
    (glob_files %{project_root}/inputs/day*_ex*.txt)))
  (preprocess
   (pps ppx_expect)))
+
+; Lists every dayNN.ml, so new days don't have to be registered by hand
+
+(rule
+ (deps
+  (glob_files day??.ml))
+ (action
+  (with-stdout-to
+   registry.ml
+   (system
+    "echo 'let days = ['; for f in %{deps}; do n=$(basename $f .ml); n=${n#day}; echo \"($n, (Day$n.part1, Day$n.part2));\"; done; echo ']'"))))
