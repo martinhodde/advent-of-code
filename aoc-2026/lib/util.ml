@@ -2,9 +2,9 @@ let strip_cr s =
   let n = String.length s in
   if n > 0 && s.[n - 1] = '\r' then String.sub s 0 (n - 1) else s
 
-(* A final newline would otherwise yield a trailing "" that every solver
-   has to filter out. Interior blank lines are kept: puzzles use them to
-   separate sections. *)
+(* A final newline would otherwise yield a trailing "" that every solver has to
+   filter out. Interior blank lines are kept: puzzles use them to separate
+   sections. *)
 let lines_of_string s =
   let lines = String.split_on_char '\n' s in
   let lines =
@@ -19,9 +19,9 @@ let input_path ~day = function
   | Some path -> path
   | None -> Printf.sprintf "inputs/day%02d.txt" day
 
-(* Relative to the directory dune runs inline tests from (_build/.../lib),
-   so this only resolves inside tests, never from the CLI. Example files reach
-   the test sandbox through the deps in lib/dune. *)
+(* Relative to the directory dune runs inline tests from (_build/.../lib), so
+   this only resolves inside tests, never from the CLI. Example files reach the
+   test sandbox through the deps in lib/dune. *)
 let example_path ?(n = 1) day =
   Printf.sprintf "../inputs/day%02d_ex%s.txt" day
     (if n = 1 then "" else string_of_int n)
