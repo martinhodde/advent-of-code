@@ -20,7 +20,7 @@ let total_dist (waypoints : string) (start : char) (program : char list) : int =
     visit every waypoint in [program], beginning at [start] and always going to
     the farthest one remaining. *)
 let max_dist (waypoints : string) (start : char) (program : char list) : int =
-  (* Greedily traveling to the farthest waypoint guarantees that they are
+  (* greedily traveling to the farthest waypoint guarantees that they are
      visited in descending order of distance from [start], so sorting once is
      sufficient. *)
   let select_farthest x y =
