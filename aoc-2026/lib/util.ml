@@ -15,6 +15,11 @@ let lines_of_string s =
 let read_lines path =
   lines_of_string (In_channel.with_open_bin path In_channel.input_all)
 
+(** [char_grid lines] is [lines] as a grid, indexed [grid.(row).(col)]. *)
+let char_grid (lines : string list) : char array array =
+  let row line = Array.init (String.length line) (String.get line) in
+  lines |> List.map row |> Array.of_list
+
 let input_path ~day = function
   | Some path -> path
   | None -> Printf.sprintf "inputs/day%02d.txt" day
@@ -56,6 +61,14 @@ let%expect_test "lines_of_string" =
   [%expect {| ["a"; ""; "b"] |}];
   show_lines (lines_of_string "");
   [%expect {| [] |}]
+
+let%expect_test "char_grid" =
+  let grid = char_grid [ "#.."; ".#." ] in
+  Printf.printf "%d rows, %d cols, %c %c\n" (Array.length grid)
+    (Array.length grid.(0))
+    grid.(0).(0)
+    grid.(1).(0);
+  [%expect {| 2 rows, 3 cols, # . |}]
 
 let%expect_test "read_lines reads a file" =
   let path = Filename.temp_file "aoc" ".txt" in
