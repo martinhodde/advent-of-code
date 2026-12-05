@@ -28,16 +28,17 @@ let max_dist (waypoints : string) (start : char) (program : char list) : int =
   in
   program |> List.sort select_farthest |> total_dist waypoints start
 
+(* infinitely repeated sequence of red-orange-yellow-green-blue-violet
+   waypoints, starting with red *)
+let waypoints = "roygbv"
+and start = 'r'
+
 let part1 (lines : string list) : string =
-  (* infinitely repeated sequence of red-orange-yellow-green-blue-violet
-     waypoints, starting with red *)
-  let waypoints = "roygbv" and start = 'r' and program = List.hd lines in
-  program |> String.to_seq |> List.of_seq |> total_dist waypoints start
+  lines |> List.hd |> String.to_seq |> List.of_seq |> total_dist waypoints start
   |> string_of_int
 
 let part2 (lines : string list) : string =
-  let waypoints = "roygbv" and start = 'r' and program = List.hd lines in
-  program |> String.to_seq |> List.of_seq |> max_dist waypoints start
+  lines |> List.hd |> String.to_seq |> List.of_seq |> max_dist waypoints start
   |> string_of_int
 
 (* example tests *)
