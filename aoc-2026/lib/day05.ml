@@ -1,13 +1,16 @@
 module IntSet = Set.Make (Int)
 
+(** A microwave button, with its operand if it has one. *)
 type button =
-  | App of int
-  | Mul of int
-  | Div of int
-  | Repl of char * char
-  | Oct
-  | Bksp
+  | App of int (* Append *)
+  | Mul of int (* Multiply *)
+  | Div of int (* Divide *)
+  | Repl of char * char (* Replace *)
+  | Oct (* Octal representation *)
+  | Bksp (* Backspace *)
 
+(** [button_of_string str] parses one bracketed button, such as ["[*11]"],
+    ["[1->8]"] or ["[oct]"]. *)
 let button_of_string (str : string) : button =
   (* strip brackets and extract potential operand *)
   let str = String.sub str 1 (String.length str - 2) in
@@ -21,6 +24,8 @@ let button_of_string (str : string) : button =
       Scanf.sscanf str "%c->%c" (fun a b -> Repl (a, b))
   | _ -> App (int_of_string str)
 
+(** [press value button] is the displayed value after pressing [button] while
+    the screen shows [value]. *)
 let press (value : int) (button : button) : int =
   match button with
   | App digit -> (value * 10) + digit
@@ -30,11 +35,14 @@ let press (value : int) (button : button) : int =
       value |> string_of_int
       |> String.map (fun d -> if d = d1 then d2 else d)
       |> int_of_string
-  | Oct -> int_of_string (Printf.sprintf "%o" value)
+  | Oct -> value |> Printf.sprintf "%o" |> int_of_string
   | Bksp -> value / 10
 
-let nums_reachable (presses : int) (start : int) (buttons : button list) :
+(** [nums_reachable presses start buttons] is every value that can be displayed
+    after 1 to [max_presses] presses of [buttons], starting from [start]. *)
+let nums_reachable (max_presses : int) (start : int) (buttons : button list) :
     IntSet.t =
+  (* BFS bounded by the max number of button presses allowed *)
   let rec search presses_left frontier reached =
     if presses_left = 0 then reached
     else
@@ -48,7 +56,7 @@ let nums_reachable (presses : int) (start : int) (buttons : button list) :
       in
       search (presses_left - 1) next_frontier next_reached
   in
-  search presses [ start ] IntSet.empty
+  search max_presses [ start ] IntSet.empty
 
 let part1 (lines : string list) : string =
   let max_presses = 3 in
