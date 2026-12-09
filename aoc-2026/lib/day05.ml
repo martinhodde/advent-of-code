@@ -1,0 +1,66 @@
+module IntSet = Set.Make (Int)
+
+type button =
+  | App of int
+  | Mul of int
+  | Div of int
+  | Repl of char * char
+  | Oct
+  | Bksp
+
+let button_of_string (str : string) : button =
+  (* strip brackets and extract potential operand *)
+  let str = String.sub str 1 (String.length str - 2) in
+  let operand () = int_of_string (String.sub str 1 (String.length str - 1)) in
+  match str with
+  | "oct" -> Oct
+  | "bksp" -> Bksp
+  | _ when str.[0] = '*' -> Mul (operand ())
+  | _ when str.[0] = '/' -> Div (operand ())
+  | _ when String.contains str '>' ->
+      Scanf.sscanf str "%c->%c" (fun a b -> Repl (a, b))
+  | _ -> App (int_of_string str)
+
+let press (value : int) (button : button) : int =
+  match button with
+  | App digit -> (value * 10) + digit
+  | Mul digit -> value * digit
+  | Div digit -> value / digit
+  | Repl (d1, d2) ->
+      value |> string_of_int
+      |> String.map (fun d -> if d = d1 then d2 else d)
+      |> int_of_string
+  | Oct -> int_of_string (Printf.sprintf "%o" value)
+  | Bksp -> value / 10
+
+let nums_reachable (presses : int) (start : int) (buttons : button list) :
+    IntSet.t =
+  let rec search presses_left frontier reached =
+    if presses_left = 0 then reached
+    else
+      let next_frontier =
+        frontier
+        |> List.concat_map (fun x -> List.map (press x) buttons)
+        |> List.sort_uniq Int.compare
+      in
+      let next_reached =
+        next_frontier |> IntSet.of_list |> IntSet.union reached
+      in
+      search (presses_left - 1) next_frontier next_reached
+  in
+  search presses [ start ] IntSet.empty
+
+let part1 (lines : string list) : string =
+  let max_presses = 3 in
+  let start = 0 in
+  let buttons =
+    lines |> List.hd |> String.split_on_char ' ' |> List.map button_of_string
+  in
+  nums_reachable max_presses start buttons
+  |> IntSet.to_seq |> Seq.fold_left ( + ) 0 |> string_of_int
+
+let part2 (_lines : string list) : string = ""
+
+(* example tests *)
+let%test "part 1 example" = Util.check_example 5 part1 "4268"
+let%test "part 2 example" = Util.check_example 5 part2 ""
